@@ -1,12 +1,17 @@
 import inquirer from "inquirer";
-import chalk from "chalk";
+import * as ui from "../../ui.js";
 import { isEmptyObject, read_config_file } from "../../helper.js";
 import Command from "../../base.js";
-import { GLOBAL_CONF_PATH } from "../../constants.js";
-import fs from "fs";
 
 export default class AccountRemove extends Command {
-  static description = "remove account from list";
+  static description = "sign out of an account and forget its stored token";
+
+  static examples = [
+    {
+      description: 'Pick the account to sign out of',
+      command: '<%= config.bin %> account remove',
+    },
+  ];
 
   static flags = {
     ...Command.flags,
@@ -14,27 +19,36 @@ export default class AccountRemove extends Command {
 
   public async run(): Promise<void> {
     const cli = this;
-    const { args, flags } = await this.parse(AccountRemove);
+    await this.parse(AccountRemove);
     const config_json = read_config_file();
 
     if (isEmptyObject(config_json.users)) {
-      cli.log(`${chalk.red("[Error]")} first you should login!`);
+      cli.log(ui.info('There are no logged-in accounts to remove.'));
       return;
     }
 
-    let { user } = await inquirer.prompt({
-      type: "list",
-      message: "Please select a user:",
+    const { user } = await inquirer.prompt<{user: string}>({
+      type: "select",
+      message: "Sign out of which account?",
       name: "user",
       choices: Object.keys(config_json.users),
     });
 
-    // @ts-ignore
-    delete config_json.users[user];
-    if (config_json["default_user"] == <string>user) {
-      config_json["default_user"] = "";
+    if (user in config_json.users) {
+      delete config_json.users[user];
+      if (config_json.default_user === user) {
+        // Fall back to any remaining account so the CLI stays usable.
+        config_json.default_user = Object.keys(config_json.users)[0] ?? "";
+      }
+      await this.write_config(config_json);
+      cli.log(ui.success(`Signed out of ${ui.value(user)}.`));
+      if (config_json.default_user) {
+        cli.log(ui.hint(`Now using ${ui.value(config_json.default_user)}`));
+      } else {
+        cli.log(ui.hint(`No accounts left — run ${ui.cmd('chabok login')} to sign in again`));
+      }
+    } else {
+      cli.log(ui.error(`No account named ${ui.value(user)} is logged in.`));
     }
-    fs.writeFileSync(GLOBAL_CONF_PATH, JSON.stringify(config_json));
-    cli.log(`${chalk.green("[Success]")} user deleted successfully.`);
   }
 }

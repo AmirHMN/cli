@@ -1,66 +1,76 @@
 import { Flags } from "@oclif/core";
 import Command from "../../base.js";
-import { isEmptyObject } from "../../helper.js";
-import chalk from "chalk";
-import inquirer from "inquirer";
+import { handleApiError, logErrorDetails } from "../../helper.js";
+import * as ui from "../../ui.js";
 import axios from "axios";
+import type {ApiResponse} from "../../types.js";
 
 export default class ServiceRestart extends Command {
   static description = "restart a service";
 
+  static examples = [
+    {
+      description: 'Pick a service from an interactive list',
+      command: '<%= config.bin %> service restart',
+    },
+    {
+      description: 'Restart a specific service by name',
+      command: '<%= config.bin %> service restart --service my-app',
+    },
+    {
+      description: 'Restart, then tail the logs to confirm it came back up',
+      command: '<%= config.bin %> service restart -s my-app && <%= config.bin %> service logs -s my-app',
+    },
+  ];
+
   static flags = {
     ...Command.flags,
-    service: Flags.string({ char: "s", description: "service name" }),
+    service: Flags.string({ char: "s", description: "name of the service to restart" }),
   };
 
   public async run(): Promise<void> {
-    const { args, flags } = await this.parse(ServiceRestart);
+    const { flags } = await this.parse(ServiceRestart);
     const cli = this;
     await this.init_run();
-    const config_json = await this.read_config();
-    let selected_service = flags.service;
 
-    if (isEmptyObject(config_json.users)) {
-      cli.log(`${chalk.red("[Error]")} first you should login!`);
+    if (!(await this.require_login())) {
       return;
     }
 
-    if (!flags.service) {
-      let all_services: any = await this.get_services({
-        not_status: "pending",
-      });
-      if (all_services) {
-        let { service } = await inquirer.prompt({
-          type: "list",
-          message: "Please select a service:",
-          name: "service",
-          choices: all_services,
-        });
-        selected_service = service;
-      }
+    const selected_service = await this.select_service(flags.service, {not_status: "pending"}, "Restart Service");
+    if (!selected_service) {
+      return;
     }
+
     await this.send_request(cli, selected_service);
   }
 
-  async send_request(cli: any, selected_service: any) {
+  async send_request(cli: Command, selected_service: string): Promise<void> {
     try {
-      if (selected_service) {
-        const { data } = await axios.get(
-          "services/" + selected_service + "/restart/",
-          this.axiosConfig
-        );
-        if (data.success) {
-          cli.log(
-            `${chalk.green("[Success]")} service restarted successfully.`
-          );
-        }
-      }
-    } catch (e: any) {
-      if (e.response.status == 404) {
-        cli.log(chalk.blue("Selected Service Not Founded."));
+      const { data } = await axios.get<ApiResponse>(
+        `services/${selected_service}/restart/`,
+        this.axiosConfig
+      );
+      if (data.success) {
+        cli.log(ui.success(`Service ${ui.value(selected_service)} is restarting.`));
+        cli.log(ui.hint(`Follow its output with ${ui.cmd(`chabok service logs -s ${selected_service}`)}`));
       } else {
-        console.log(e.data);
+        cli.log(ui.error(`Could not restart ${ui.value(selected_service)}. ${data.message || 'Please try again in a moment.'}`));
       }
+    } catch (error) {
+      const errorInfo = handleApiError(error, 'Failed to restart service.', {
+        endpoint: `services/${selected_service}/restart/`,
+        serviceName: selected_service,
+        operation: 'Restart Service'
+      });
+
+      if (errorInfo.status === 404) {
+        cli.log(ui.error(`Service ${ui.value(selected_service)} was not found.`));
+        cli.log(ui.hint(`Check the available names with ${ui.cmd('chabok service list')}`));
+      } else {
+        cli.log(ui.error(errorInfo.message));
+      }
+      logErrorDetails(errorInfo, cli);
     }
   }
 }

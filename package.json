@@ -1,54 +1,49 @@
 {
  "name": "@chabokan.net/cli",
- "version": "0.8.10",
+ "version": "0.9.0",
  "description": "Chabokan Cli for PaaS Services",
  "author": "Mohammad Abdi",
  "bin": {
   "chabok": "./bin/run.js"
  },
  "dependencies": {
-  "@oclif/core": "3.27.0",
-  "@oclif/plugin-autocomplete": "^3.2.31",
-  "@oclif/plugin-help": "^6",
-  "@oclif/plugin-plugins": "^5",
-  "@oclif/plugin-version": "^2.2.30",
-  "axios": "^1.10.0",
+  "@oclif/core": "^4.13.0",
+  "@oclif/plugin-autocomplete": "^3.2.53",
+  "@oclif/plugin-help": "^6.2.53",
+  "@oclif/plugin-plugins": "^5.4.85",
+  "@oclif/plugin-version": "^2.2.51",
+  "@oclif/table": "^0.5.9",
+  "axios": "^1.18.1",
   "boxen": "^8.0.1",
-  "chalk": "^5.4.1",
-  "form-data": "^4.0.3",
-  "fs-extra": "^11.3.0",
-  "globby": "^14.1.0",
-  "got": "^14.4.7",
-  "https-proxy-agent": "^7.0.6",
-  "ignore": "5.3.1",
-  "inquirer": "^12.7.0",
-  "package-json": "^10.0.1",
+  "chalk": "^5.6.2",
+  "form-data": "^4.0.6",
+  "fs-extra": "^11.4.0",
+  "got": "^14.6.6",
+  "https-proxy-agent": "^9.1.0",
+  "ignore": "^7.0.6",
+  "inquirer": "^14.0.2",
   "progress": "^2.0.3",
-  "semver": "^7.7.2",
-  "semver-diff": "^4.0.0",
-  "tar": "^7.4.3"
+  "semver": "^7.8.5",
+  "tar": "^7.5.22"
  },
  "devDependencies": {
   "@oclif/prettier-config": "^0.2.1",
-  "@oclif/test": "^4",
-  "@types/chai": "^5",
+  "@oclif/test": "^4.1.20",
+  "@types/chai": "^5.2.3",
   "@types/fs-extra": "^11.0.4",
-  "@types/inquirer": "^9.0.8",
   "@types/mocha": "^10",
-  "@types/node": "^24",
+  "@types/node": "^24.13.3",
   "@types/progress": "^2.0.7",
-  "@types/semver": "^7.7.0",
-  "@types/tar": "^6.1.13",
-  "chai": "^5",
-  "eslint": "^9",
-  "eslint-config-oclif": "^6",
-  "eslint-config-oclif-typescript": "^3",
-  "eslint-config-prettier": "^10",
-  "mocha": "^11",
-  "oclif": "^4",
+  "@types/semver": "^7.7.1",
+  "chai": "^5.3.3",
+  "eslint": "^9.39.5",
+  "eslint-config-oclif": "^6.0.177",
+  "eslint-config-prettier": "^10.1.8",
+  "mocha": "^11.7.6",
+  "oclif": "^4.23.29",
   "shx": "^0.4.0",
   "ts-node": "^10",
-  "typescript": "^5"
+  "typescript": "^5.9.3"
  },
  "files": [
   "/bin",
@@ -80,15 +75,24 @@
    "account": {
     "description": "display commands for working with accounts"
    },
+   "cloudserver": {
+    "description": "display commands for working with cloud servers (VPS)"
+   },
    "service": {
     "description": "display commands for working with services"
+   },
+   "service domain": {
+    "description": "display commands for connecting and disconnecting custom domains"
+   },
+   "wallet": {
+    "description": "display commands for working with wallets"
    }
   }
  },
  "repository": "chabokan/cli",
  "scripts": {
   "build": "shx rm -rf dist && tsc -b",
-  "lint": "eslint . --ext .ts",
+  "lint": "eslint .",
   "postpack": "shx rm -f oclif.manifest.json",
   "posttest": "npm run lint",
   "prepack": "oclif manifest && oclif readme",
@@ -96,7 +100,7 @@
   "version": "oclif readme && git add README.md"
  },
  "engines": {
-  "node": ">=18.18.0"
+  "node": ">=20.17.0"
  },
  "bugs": "https://github.com/chabokan/cli/issues",
  "keywords": [

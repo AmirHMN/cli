@@ -1,14 +1,31 @@
-*-debug.log
-*-error.log
-**/.DS_Store
-/.idea
+# Dependencies
+/node_modules
+
+# Build output
 /dist
 /tmp
-/node_modules
 oclif.manifest.json
+*.tsbuildinfo
 
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-
+# Alternate lockfiles (this project uses package-lock.json)
 yarn.lock
 pnpm-lock.yaml
 
+# Editors
+/.idea
+.vscode/*
+!.vscode/launch.json
+
+# OS
+**/.DS_Store
+Thumbs.db
+
+# Local environment
+.env
+.env.local
