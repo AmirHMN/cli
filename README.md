@@ -52,7 +52,7 @@ $ npm install -g @chabokan.net/cli
 $ chabok COMMAND
 running command...
 $ chabok (--version|-v)
-@chabokan.net/cli/0.9.0 darwin-arm64 node-v20.13.1
+@chabokan.net/cli/0.9.0 darwin-arm64 node-v22.23.2
 $ chabok --help [COMMAND]
 USAGE
   $ chabok COMMAND
